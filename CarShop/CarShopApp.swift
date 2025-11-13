@@ -12,12 +12,32 @@ import SwiftData
 struct CarShopApp: App {
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            Item.self,
+            Car.self,
+            Dealer.self
         ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+        
+        // Creamos la configuración del modelo indicando que NO es solo en memoria
+        let modelConfiguration = ModelConfiguration(
+            schema: schema,
+            isStoredInMemoryOnly: false
+        )
 
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            let container = try ModelContainer(for: schema, configurations: [modelConfiguration])
+            
+            if try container.mainContext.fetch(FetchDescriptor<Car>()).isEmpty{
+                Car.defaultCars.forEach { car in
+                    container.mainContext.insert(car)
+                }
+            }
+            
+            if try container.mainContext.fetch(FetchDescriptor<Dealer>()).isEmpty{
+                Dealer.defaultDealers.forEach { dealer in
+                    container.mainContext.insert(dealer)
+                }
+            }
+            
+            return container
         } catch {
             fatalError("Could not create ModelContainer: \(error)")
         }
